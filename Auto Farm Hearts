@@ -2,127 +2,119 @@ local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local player = Players.LocalPlayer
 local remote = RS:WaitForChild("Valentine2026"):WaitForChild("RemoteEvent")
-
 local FarmON = false
-local FarmSpeed = 0.8 -- velocidad por defecto
+local FarmSpeed = 800 -- velocidad por defecto en milisegundos
 
--- GUI
-local gui = Instance.new("ScreenGui")
-gui.Name = "ST4R_GUI"
-gui.ResetOnSpawn = false
-gui.Parent = player:WaitForChild("PlayerGui")
+local function createST4RGUI()
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "ST4R_GUI"
+    gui.ResetOnSpawn = false
+    gui.Parent = player:WaitForChild("PlayerGui")
 
-local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0,300,0,320)
-frame.Position = UDim2.new(0.5,-150,0.2,0)
-frame.BackgroundColor3 = Color3.fromRGB(18,18,18)
-frame.Active = true
-frame.Draggable = true
-frame.Parent = gui
-Instance.new("UICorner", frame).CornerRadius = UDim.new(0,16)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0,300,0,320)
+    frame.Position = UDim2.new(0.5,-150,0.2,0)
+    frame.BackgroundColor3 = Color3.fromRGB(18,18,18)
+    frame.Active = true
+    frame.Draggable = true
+    frame.Parent = gui
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0,16)
 
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1,0,0,40)
-title.BackgroundTransparency = 1
-title.Text = "ST4R"
-title.Font = Enum.Font.GothamBold
-title.TextScaled = true
-title.TextColor3 = Color3.fromRGB(0,255,255)
-title.Parent = frame
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1,0,0,40)
+    title.BackgroundTransparency = 1
+    title.Text = "ST4R"
+    title.Font = Enum.Font.GothamBold
+    title.TextScaled = true
+    title.TextColor3 = Color3.fromRGB(0,255,255)
+    title.Parent = frame
 
--- Avatar
-local avatarBorder = Instance.new("Frame")
-avatarBorder.Size = UDim2.new(0,78,0,78)
-avatarBorder.Position = UDim2.new(0.5,-39,0,45)
-avatarBorder.BackgroundTransparency = 1
-avatarBorder.Parent = frame
-Instance.new("UICorner", avatarBorder).CornerRadius = UDim.new(1,0)
+    local avatarBorder = Instance.new("Frame")
+    avatarBorder.Size = UDim2.new(0,78,0,78)
+    avatarBorder.Position = UDim2.new(0.5,-39,0,45)
+    avatarBorder.BackgroundTransparency = 1
+    avatarBorder.BorderSizePixel = 0
+    avatarBorder.Parent = frame
+    local borderCorner = Instance.new("UICorner", avatarBorder)
+    borderCorner.CornerRadius = UDim.new(1,0)
+    local borderStroke = Instance.new("UIStroke")
+    borderStroke.Color = Color3.fromRGB(0,255,255)
+    borderStroke.Thickness = 3
+    borderStroke.Parent = avatarBorder
 
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(0,255,255)
-stroke.Thickness = 3
-stroke.Parent = avatarBorder
+    local avatarImg = Instance.new("ImageLabel")
+    avatarImg.Size = UDim2.new(0,70,0,70)
+    avatarImg.Position = UDim2.new(0.5,0,0.5,0)
+    avatarImg.AnchorPoint = Vector2.new(0.5,0.5)
+    avatarImg.BackgroundTransparency = 1
+    avatarImg.Parent = avatarBorder
+    Instance.new("UICorner", avatarImg).CornerRadius = UDim.new(1,0)
+    avatarImg.Image = Players:GetUserThumbnailAsync(player.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size180x180)
 
-local avatar = Instance.new("ImageLabel")
-avatar.Size = UDim2.new(0,70,0,70)
-avatar.Position = UDim2.new(0.5,0,0.5,0)
-avatar.AnchorPoint = Vector2.new(0.5,0.5)
-avatar.BackgroundTransparency = 1
-avatar.Image = Players:GetUserThumbnailAsync(
-    player.UserId,
-    Enum.ThumbnailType.HeadShot,
-    Enum.ThumbnailSize.Size180x180
-)
-avatar.Parent = avatarBorder
-Instance.new("UICorner", avatar).CornerRadius = UDim.new(1,0)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0.8,0,0,50)
+    button.Position = UDim2.new(0.1,0,0,135)
+    button.BackgroundColor3 = Color3.fromRGB(255,0,0)
+    button.Text = "Auto Farm Hearts OFF"
+    button.Font = Enum.Font.GothamBold
+    button.TextScaled = true
+    button.TextColor3 = Color3.new(1,1,1)
+    button.Parent = frame
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0,14)
 
--- Botón Auto Farm
-local farmButton = Instance.new("TextButton")
-farmButton.Size = UDim2.new(0.8,0,0,50)
-farmButton.Position = UDim2.new(0.1,0,0,135)
-farmButton.BackgroundColor3 = Color3.fromRGB(255,0,0)
-farmButton.Text = "Auto Farm OFF"
-farmButton.Font = Enum.Font.GothamBold
-farmButton.TextScaled = true
-farmButton.TextColor3 = Color3.new(1,1,1)
-farmButton.Parent = frame
-Instance.new("UICorner", farmButton).CornerRadius = UDim.new(0,14)
+    local speedBox = Instance.new("TextBox")
+    speedBox.Size = UDim2.new(0.5,0,0,35)
+    speedBox.Position = UDim2.new(0.25,0,0,200)
+    speedBox.PlaceholderText = "Velocidad (ms)"
+    speedBox.Text = tostring(FarmSpeed)
+    speedBox.ClearTextOnFocus = false
+    speedBox.Font = Enum.Font.Gotham
+    speedBox.TextScaled = true
+    speedBox.TextColor3 = Color3.new(1,1,1)
+    speedBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
+    speedBox.Parent = frame
+    Instance.new("UICorner", speedBox).CornerRadius = UDim.new(0,10)
 
--- Selector de velocidad
-local speedBox = Instance.new("TextBox")
-speedBox.Size = UDim2.new(0.5,0,0,35)
-speedBox.Position = UDim2.new(0.25,0,0,200)
-speedBox.PlaceholderText = "Velocidad (seg)"
-speedBox.Text = tostring(FarmSpeed)
-speedBox.ClearTextOnFocus = false
-speedBox.Font = Enum.Font.Gotham
-speedBox.TextScaled = true
-speedBox.TextColor3 = Color3.new(1,1,1)
-speedBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
-speedBox.Parent = frame
-Instance.new("UICorner", speedBox).CornerRadius = UDim.new(0,10)
-
--- Créditos
-local credit = Instance.new("TextLabel")
-credit.Size = UDim2.new(1,-10,0,20)
-credit.Position = UDim2.new(0,5,1,-25)
-credit.BackgroundTransparency = 1
-credit.Text = "Creado por skibiditoiltetprime29"
-credit.Font = Enum.Font.Gotham
-credit.TextSize = 12
-credit.TextColor3 = Color3.fromRGB(140,140,140)
-credit.Parent = frame
-
--- Lógica del botón
-farmButton.MouseButton1Click:Connect(function()
-    FarmON = not FarmON
-
-    if FarmON then
-        farmButton.Text = "Auto Farm ON"
-        farmButton.BackgroundColor3 = Color3.fromRGB(0,255,0)
-
-        local val = tonumber(speedBox.Text)
-        if val and val > 0 then
-            FarmSpeed = val
-        else
-            FarmSpeed = 0.8
-        end
-    else
-        farmButton.Text = "Auto Farm OFF"
-        farmButton.BackgroundColor3 = Color3.fromRGB(255,0,0)
-    end
-end)
-
--- Loop del farmeo
-task.spawn(function()
-    while true do
+    button.MouseButton1Click:Connect(function()
+        FarmON = not FarmON
         if FarmON then
-            pcall(function()
-                remote:FireServer("collect")
-            end)
-            task.wait(FarmSpeed)
+            button.Text = "Auto Farm Hearts ON"
+            button.BackgroundColor3 = Color3.fromRGB(0,255,0)
+            local val = tonumber(speedBox.Text)
+            if val and val > 0 then
+                FarmSpeed = val
+            else
+                FarmSpeed = 800
+            end
         else
-            task.wait(0.5)
+            button.Text = "Auto Farm Hearts OFF"
+            button.BackgroundColor3 = Color3.fromRGB(255,0,0)
         end
-    end
-end)
+    end)
+
+    local credit = Instance.new("TextLabel")
+    credit.Size = UDim2.new(1,-10,0,20)
+    credit.Position = UDim2.new(0,5,1,-25)
+    credit.BackgroundTransparency = 1
+    credit.Text = "Creado por skibiditoiltetprime29"
+    credit.Font = Enum.Font.Gotham
+    credit.TextSize = 12
+    credit.TextColor3 = Color3.fromRGB(140,140,140)
+    credit.TextTransparency = 0.2
+    credit.Parent = frame
+
+    task.spawn(function()
+        while true do
+            if FarmON then
+                pcall(function()
+                    remote:FireServer("collect")
+                end)
+                task.wait(FarmSpeed/1000) -- convierte ms a segundos
+            else
+                task.wait(0.5)
+            end
+        end
+    end)
+end
+
+createST4RGUI()
