@@ -1,0 +1,97 @@
+-- ST4R GUI Ofuscado
+local a=game:GetService("Players")
+local b=game:GetService("ReplicatedStorage")
+local c=a.LocalPlayer
+local d=b:WaitForChild("Valentine2026"):WaitForChild("RemoteEvent")
+local e=false
+
+local f=Instance.new("ScreenGui")
+f.Name="ST4R_GUI"
+f.ResetOnSpawn=false
+f.Parent=c:WaitForChild("PlayerGui")
+
+local g=Instance.new("Frame")
+g.Size=UDim2.new(0,300,0,260)
+g.Position=UDim2.new(0.5,-150,0.2,0)
+g.BackgroundColor3=Color3.fromRGB(18,18,18)
+g.Active=true
+g.Draggable=true
+g.Parent=f
+Instance.new("UICorner",g).CornerRadius=UDim.new(0,16)
+
+local h=Instance.new("TextLabel")
+h.Size=UDim2.new(1,0,0,40)
+h.BackgroundTransparency=1
+h.Text="ST4R"
+h.Font=Enum.Font.GothamBold
+h.TextScaled=true
+h.TextColor3=Color3.fromRGB(0,255,255)
+h.Parent=g
+
+local i=Instance.new("Frame")
+i.Size=UDim2.new(0,78,0,78)
+i.Position=UDim2.new(0.5,-39,0,45)
+i.BackgroundTransparency=1
+i.BorderSizePixel=0
+i.Parent=g
+local j=Instance.new("UICorner")
+j.CornerRadius=UDim.new(1,0)
+j.Parent=i
+local k=Instance.new("UIStroke")
+k.Color=Color3.fromRGB(0,255,255)
+k.Thickness=3
+k.Parent=i
+
+local l=Instance.new("ImageLabel")
+l.Size=UDim2.new(0,70,0,70)
+l.Position=UDim2.new(0.5,0,0.5,0)
+l.AnchorPoint=Vector2.new(0.5,0.5)
+l.BackgroundTransparency=1
+l.Parent=i
+Instance.new("UICorner",l).CornerRadius=UDim.new(1,0)
+
+l.Image=a:GetUserThumbnailAsync(c.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size180x180)
+
+local m=Instance.new("TextButton")
+m.Size=UDim2.new(0.8,0,0,50)
+m.Position=UDim2.new(0.1,0,0,135)
+m.BackgroundColor3=Color3.fromRGB(255,0,0)
+m.Text="Auto Farm Hearts OFF"
+m.Font=Enum.Font.GothamBold
+m.TextScaled=true
+m.TextColor3=Color3.new(1,1,1)
+m.Parent=g
+Instance.new("UICorner",m).CornerRadius=UDim.new(0,14)
+
+m.MouseButton1Click:Connect(function()
+    e=not e
+    if e then
+        m.Text="Auto Farm Hearts ON"
+        m.BackgroundColor3=Color3.fromRGB(0,255,0)
+    else
+        m.Text="Auto Farm Hearts OFF"
+        m.BackgroundColor3=Color3.fromRGB(255,0,0)
+    end
+end)
+
+local n=Instance.new("TextLabel")
+n.Size=UDim2.new(1,-10,0,20)
+n.Position=UDim2.new(0,5,1,-25)
+n.BackgroundTransparency=1
+n.Text="Creado por skibiditoiltetprime29"
+n.Font=Enum.Font.Gotham
+n.TextSize=12
+n.TextColor3=Color3.fromRGB(140,140,140)
+n.TextTransparency=0.2
+n.Parent=g
+
+task.spawn(function()
+    while true do
+        if e then
+            pcall(function()
+                d:FireServer("collect")
+            end)
+        end
+        task.wait(0.8)
+    end
+end)
